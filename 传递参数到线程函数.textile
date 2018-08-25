@@ -1,0 +1,5 @@
+<pre><code>
+void f(int i,std::string const& s);
+std::thread t(f,3,"hello");
+</code></pre>
+上面的线程函数f第二个参数接受的是string， 我们在线程构造的时候传递的是char字符集合， 即char const*, 从char*转换成string并不是发生在线程t构造的时候，而是线程函数f真正被执行的时候。 线程t构造的时候，传入的参数只是以值的方式copy到线程执行的上下文中， 所以在上面的例子中，指向“hello”的指针被copy到线程环境中，然后在执行线程函数f的时候，再从中构造string，传入f.
