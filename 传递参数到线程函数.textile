@@ -27,4 +27,6 @@ int main()
     t.join();
 </code></pre>
 在构造线程t的时候，b1其实是被拷贝构造到线程环境中，然后在线程执行UpdateBox的时候，这个新构造的Box以引用的方式被传入函数。
-
+即使我们在构造线程t的时候传入的是引用，如上rB， 编译器还是会在线程环境中构造一个Box然后将其引用传入UpdateBox.
+如果我们真的想将主线程的变量以引用方式传给子线程函数我们可以借助std::ref, 例如
+std::thread t(UpdateBox, 3, std::ref(b1));
