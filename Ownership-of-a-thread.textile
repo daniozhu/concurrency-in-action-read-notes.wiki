@@ -4,5 +4,6 @@ std::thread temp; //默认构造一个thread 实例，没有任何线程执行�
 temp = std::thread(do_something); //构造一个临时的线程实例，然后move assign给temp.
 std::thread tr1 = std::move(temp); //以temp move构造tr1，将temp管理的线程执行transfer给tr1.
 std::thread tr2 = std::thread(do_something_other); //构造tr2
-tr1 = tr2;  //程序退出， 不能给已经关联线程执行的实例tr1赋予一个新值tr2的方式来丢弃原有的线程执行。
+tr1 = std::move(tr2);  //程序退出， 不能给已经关联线程执行的实例tr1赋予一个新值tr2的方式来丢弃原有的线程执行, 
+                       //如果tr1=tr2，编译错误，thread没有copy assign.
 </code></pre>
