@@ -1,0 +1,25 @@
+std::thread::id 可以用于唯一标识一个线程，如果线程没有相关联的线程执行， 返回的是一个std::thread::id 默认构造的对象，表示“不是任何线程”。
+在需要区分不同线程的情况下，std::thread::id可以发挥重要的作用，比如在核心算法中需要对主线程和其他子线程有不同的处理逻辑：
+<pre><code>
+std::thread::id master_thread = std::this_thread::get_id();
+
+void some_core_part_of_algorithm()
+{    
+    if(std::this_thread::get_id()==master_thread)    
+    {        
+       do_master_thread_work();    
+    }    
+    do_common_work();
+}
+
+main()
+{
+  // Launch 5 worker threads
+  std::vector<std::thread> vThreads; 
+  vThreads.reserve(5);
+  for(int i = 0; i < 5; ++i)
+  {
+     vThreads.push_back(std::thread(some_core_part_of_algorithm)); // move unnamed thread to container.
+  }
+}
+</code></pre>
