@@ -28,7 +28,9 @@ void f1()
 }
 </code></pre>
 如果我们不能同时lock m1， m2，那也要确保在所有的线程中，它们被lock的次序相同，这样才能避免死锁, 例如， 所有的线程必须先lock m1，然后lock m2。如何让这个次序变得有意义，我们可以定义lock层次结构（lock hierarchey），相当于将应用程序分层， 我们将m1所在的代码作为上层，层次号100，m2作为下层，层次号10。当一个线程已经lock了一个底层的mutex，再尝试去lock一个上层的mutex时会失败。
+
 下面是一个简单的hierarchy lock的例子：
+
 注意static thread_local  int s_this_thread_current_layerNum; 它在HierarchyLock class中申明为一个线程相关的静态变量，这个变量在不同的线程中有自己独立的一份，但是因为是静态的，所以不同的HierarchyLock 实例在同一个线程中共享此变量，例如下面的g_LowLayerLock, g_TopLayerLock两个HierarchyLock 实例， 对于线程t1来说g_TopLayerLock::s_this_thread_current_layerNum 和 g_LowLayerLock::s_this_thread_current_layerNum是共享的。
 
 <pre><code>
