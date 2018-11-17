@@ -115,6 +115,9 @@ void ThreadTL()
 
 // Violate  hierarchy? 
 // NO, each func only acquire one mutex which is unlocked when return.
+// 这其实不是我们所说的一个动作需要同时lock 两个不同的mutex, 每个xxxLayerFunc调用
+// 需要lock不同的mutex，但不是同时，e.g. LowLayerFunc调用完成后g_LowLayerLock就被释放了.
+
 void ThreadLT()
 {
     LowLayerFunc();
@@ -137,17 +140,17 @@ int main()
     if (t2.joinable()) t2.join();
     if (t3.joinable()) t3.join();
 }
-输出结果在我机器上是
+输出结果在我机器上是**=t1, *=t2, the other is t3.
 **hierarchy 100 lock in thread 15172**
 **TopLayerFunc in thread 15172**
-hierarchy 10 lock in thread 16376
+*hierarchy 10 lock in thread 16376*
 **hierarchy 100 unlock in thread 15172**
-LowLayerFunc in thread 16376
-hierarchy 10 unlock in thread 16376
-hierarchy 100 lock in thread 16376
-TopLayerFunc in thread 16376
+*LowLayerFunc in thread 16376*
+*hierarchy 10 unlock in thread 16376*
+*hierarchy 100 lock in thread 16376*
+*TopLayerFunc in thread 16376*
 **hierarchy 10 lock in thread 15172**
-hierarchy 100 unlock in thread 16376
+*hierarchy 100 unlock in thread 16376*
 **LowLayerFunc in thread 15172**
 **hierarchy 10 unlock in thread 15172**
 hierarchy 10 lock in thread 14408
