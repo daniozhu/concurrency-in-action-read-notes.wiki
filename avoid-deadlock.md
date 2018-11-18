@@ -26,6 +26,19 @@ void f1()
    std::lock_guard<std::mutex> lock2(m2, std::adopt_lock);
    ...
 }
+
+或者可以利用unique_lock的defer lock特性,先构造两个unique_lock但不lock，然后同时传入std::lock让其去调用两个unique_lock的lock方法，这样也可以保证m1， m2始终能被正确unlock。
+void f2()：：
+{
+   std::unique_lock<std::mutex> lock_a(m1, std::defer_lock);
+   std::unique_lock<std::mutex> lock_b(m2, std::defer_lock);
+
+   // std::unique_lock has the 3 members functions that std::lock required
+   // i.e. lock, unlock, try_lock.
+   std::lock(lock_a, lock_b);
+   
+  //more other logics
+}
 </code></pre>
 如果我们不能同时lock m1， m2，那也要确保在所有的线程中，它们被lock的次序相同，这样才能避免死锁, 例如， 所有的线程必须先lock m1，然后lock m2。如何让这个次序变得有意义，我们可以定义lock层次结构（lock hierarchey），相当于将应用程序分层， 我们将m1所在的代码作为上层，层次号100，m2作为下层，层次号10。当一个线程已经lock了一个底层的mutex，再尝试去lock一个上层的mutex时会失败。
 
