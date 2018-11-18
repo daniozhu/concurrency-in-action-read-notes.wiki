@@ -26,8 +26,9 @@ void f1()
    std::lock_guard<std::mutex> lock2(m2, std::adopt_lock);
    ...
 }
-
+</code></pre>
 或者可以利用unique_lock的defer lock特性,先构造两个unique_lock但不lock，然后同时传入std::lock让其去调用两个unique_lock的lock方法，这样也可以保证m1， m2始终能被正确unlock。
+<pre><code>
 void f2()：：
 {
    std::unique_lock<std::mutex> lock_a(m1, std::defer_lock);
