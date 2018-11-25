@@ -62,3 +62,12 @@ private:
     std::once_flag                      _init_flag;
 };
 </code></pre>
+还有一种对象lazy initialization的情况就是著名的singleton模式
+<pre><code>
+myclass& GetMyClassInstance()
+{
+   static myclass  s_instance;
+   return s_instance;
+} 
+</code></pre>
+这种实现在c++11之前的编译器会产生问题, 比如多个线程去初始化这个s_instance，或者某个线程开始了初始化s_instance但是还没结束，另外一个线程就去使用它了。但是c++11和以后就没有这个问题了，对象的初始化只能被一个线程来完成，在完成之前其他线程不能使用这个对象， 所以现在多个线程同时调用GetMyClassInstance不会有问题，这个可以做为call_once的一种替代方案如果只需要一个单一的全局对象。
