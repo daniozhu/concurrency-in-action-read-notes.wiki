@@ -3,7 +3,7 @@
 2. 不要将保护数据的指针或者引用传入的不受自己控制的函数中，那些函数有可能会保持该数据的指针或引用，比如以静态形式，然后在成员函数调用结束后即mutex unlock后修改数据。
 
 通常我们有下面一些情况需要确保共享数据的一致性：
-1. 唯一数据或者全局数据的初始化，我们一般写出这样的所谓"Double-Checked Locking Pattern"来确保线程安全
+1. 唯一数据或者全局数据的lazy initialization(i.e.只有到第一次使用的时候才初始化)，我们一般写出这样的所谓"Double-Checked Locking Pattern"来确保线程安全
 <pre><code>
 std::shared_ptr<myclass> myclass_ptr;
 std::mutex  myclass_mutex;
@@ -36,4 +36,4 @@ void foo()
     myclass_ptr->do_something();
 }
 </code></pre>
-
+跟std::mutex类似std::once_flag的实例也是不能copy或者move的，所以如果将std::once_flag作为成员变量，那些特殊的成员函数需要被显式声明和实现,即copy/move constructor, copy/move assignment operator.
