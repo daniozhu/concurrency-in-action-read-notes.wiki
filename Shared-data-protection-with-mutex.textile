@@ -20,3 +20,20 @@ void foo()
    myclass_ptr->do_something();
 }
 </code></pre>
+针对这种case，C++11 给我们提供了一种便利和更高效的处理方法once_flag和call_once
+<pre><code>
+std::shared_ptr<myclass>    myclass_ptr;
+std::once_flag              init_myclass_flag;
+
+void InitializeResource()
+{
+    myclass_ptr.reset(new myclass);
+}
+
+void foo()
+{
+    std::call_once(init_myclass_flag, InitializeResource);
+    myclass_ptr->do_something();
+}
+</code></pre>
+
