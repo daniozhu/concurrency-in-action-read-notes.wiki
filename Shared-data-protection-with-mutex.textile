@@ -37,3 +37,28 @@ void foo()
 }
 </code></pre>
 跟std::mutex类似std::once_flag的实例也是不能copy或者move的，所以如果将std::once_flag作为成员变量，那些特殊的成员函数需要被显式声明和实现,即copy/move constructor, copy/move assignment operator.
+<pre><code>
+class resource_mgr
+{
+public:
+    resource_mgr(const resource_mgr& rhs) = delete;
+    resource_mgr(resource_mgr&& rhs) = delete;
+    resource_mgr& operator=(const resource_mgr& rhs) = delete;
+    resource_mgr& operator=(resource_mgr&& rhs) = delete;
+
+    void InitializeResource()
+    {
+        _resource_ptr.reset(new myclass);
+    }
+
+    void DoSomething()
+    {
+        std::call_once(_init_flag, &resource_mgr::InitializeResource, this);
+        _resource_ptr->do_something();
+    }
+
+private:
+    std::shared_ptr<myclass>    _resource_ptr;
+    std::once_flag                      _init_flag;
+};
+</code></pre>
