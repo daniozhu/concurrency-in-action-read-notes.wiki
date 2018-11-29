@@ -1,0 +1,16 @@
+<pre><code>
+std::mutex mut;
+std::condition_variable cond;
+
+std::unique_lock<std::mutex> lk(mut);
+cond.wait(lk, [](){ return !queue.empty();});
+以上wait等价于
+auto HasData= [](){!queue.empty();}
+while(!HasData())
+{
+   cond.wait(lk);
+}
+
+</code></pre>
+先lock mutex，如果queue不为空，wait不执行，继续往下，执行完后unique_lock析构，mutex被自动unlock，
+如果queue为空，HasData == false， condition_variable::wait()执行，内部首先unlock mutex，然后线程进入sleep或者block状态，直到收到notify被唤醒，然后lock mutex， 再次check HasData，如果满足条件则跳出while循环往下执行，否则再次wait。注意，condition_variable可能会多次不经意的被系统唤醒而不是另外的线程显式notify， 这就需要不断判断条件是否满足。
